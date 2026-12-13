@@ -1242,6 +1242,51 @@ document.body.classList.add("sem-login");
 document.getElementById("erroEntrada").textContent = msg || "";
 }
 
+function mostrarEncerramento(mensagem) {
+document.title = "PISL 2026 | Site encerrado";
+
+const tela = document.createElement("main");
+tela.style.cssText = "min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0a1020;color:#eef1f8;font-family:Arial,sans-serif;text-align:center;";
+
+const caixa = document.createElement("div");
+caixa.style.cssText = "width:100%;max-width:460px;padding:32px 24px;background:#131b2e;border:1px solid #25304d;border-top:3px solid #e0b52d;border-radius:14px;";
+
+const titulo = document.createElement("h1");
+titulo.textContent = "PISL 2026";
+titulo.style.cssText = "color:#e0b52d;font-size:42px;margin:0 0 20px;";
+
+const texto = document.createElement("p");
+texto.textContent = mensagem;
+texto.style.cssText = "color:#cdd5ea;font-size:17px;line-height:1.6;margin:0;";
+
+caixa.append(titulo, texto);
+tela.appendChild(caixa);
+document.body.replaceChildren(tela);
+document.body.style.visibility = "visible";
+}
+
+async function verificarManutencao() {
+try {
+await apiPronta;
+const resposta = await fetch(`${API_URL}/api/status-site`, {
+cache: "no-store"
+});
+
+if (!resposta.ok) return false;
+
+const dados = await resposta.json();
+
+if (dados.encerrado) {
+mostrarEncerramento(dados.mensagem);
+return true;
+}
+
+return false;
+} catch (e) {
+return false;
+}
+}
+
 async function iniciarSessao() {
 if (!sessao) { mostrarEntrada(); return; }
 try {
@@ -1616,9 +1661,17 @@ atualizarAdminListas();
 }
 
 document.getElementById("servidorJogo").value = localStorage.getItem("pisl_servidor") || "DeividG04";
+
+document.body.style.visibility = "hidden";
+
+verificarManutencao().then(encerrado => {
+if (!encerrado) {
+document.body.style.visibility = "visible";
 carregarClubes();
 atualizar();
 iniciarSessao();
+}
+});
 </script>
 </body>
 </html>
